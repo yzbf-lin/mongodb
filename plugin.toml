@@ -1,0 +1,20 @@
+[plugin]
+summary = 'MongoDB 数据访问插件'
+version = '0.1.0'
+description = '提供 MongoDB 连接配置、生命周期管理、Beanie 文档注册和插件内依赖注入能力'
+author = 'yzbf'
+tags = ['storage']
+database = ['mysql', 'postgresql']
+
+[app]
+router = ['v1']
+
+[settings]
+MONGODB_PLUGIN_ENABLED = false
+MONGODB_BACKEND = 'beanie'
+MONGODB_URI = 'mongodb://127.0.0.1:27017'
+MONGODB_DATABASE = 'fba_mongodb_plugin'
+MONGODB_APPNAME = 'fba_mongodb_plugin'
+MONGODB_SERVER_SELECTION_TIMEOUT_MS = 5000
+MONGODB_ALLOW_INDEX_DROPPING = false
+MONGODB_DOCUMENT_MODELS = ''
