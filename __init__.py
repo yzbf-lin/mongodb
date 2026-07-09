@@ -1,10 +1,15 @@
-from .core.client import MongoDBRuntime, close_mongo_runtime, create_mongo_runtime
-from .deps import MongoDBRuntimeDep, get_mongodb_runtime
+from .core.client import (
+    MongoDBRuntime,
+    MongoDBRuntimeConfig,
+    close_mongo_runtime,
+    create_mongo_runtime,
+)
+from .core.documents import load_beanie_document_models
 
 __all__ = [
     'MongoDBRuntime',
-    'MongoDBRuntimeDep',
+    'MongoDBRuntimeConfig',
     'close_mongo_runtime',
     'create_mongo_runtime',
-    'get_mongodb_runtime',
+    'load_beanie_document_models',
 ]
