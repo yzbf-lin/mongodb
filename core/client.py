@@ -2,8 +2,15 @@ from dataclasses import dataclass
 from inspect import isawaitable
 from typing import Any, Literal
 
-from .documents import load_beanie_document_models
-from .settings import get_mongodb_settings
+
+@dataclass(slots=True)
+class MongoDBRuntimeConfig:
+    uri: str
+    database: str
+    backend: Literal['beanie', 'motor', 'odmantic'] = 'beanie'
+    appname: str = 'fba_mongodb_plugin'
+    server_selection_timeout_ms: int = 5000
+    allow_index_dropping: bool = False
 
 
 @dataclass(slots=True)
@@ -21,29 +28,29 @@ def _load_beanie_runtime_dependencies():
     return AsyncMongoClient, init_beanie
 
 
-async def create_mongo_runtime() -> MongoDBRuntime | None:
-    cfg = get_mongodb_settings()
-    if not cfg.MONGODB_PLUGIN_ENABLED:
-        return None
-    if cfg.MONGODB_BACKEND != 'beanie':
-        raise RuntimeError(f'MongoDB 插件暂未实现 {cfg.MONGODB_BACKEND} 后端，目前仅支持 beanie')
+async def create_mongo_runtime(
+    config: MongoDBRuntimeConfig,
+    *,
+    document_models: list[type[Any]] | None = None,
+) -> MongoDBRuntime:
+    if config.backend != 'beanie':
+        raise RuntimeError(f'MongoDB 插件暂未实现 {config.backend} 后端，目前仅支持 beanie')
 
     client_cls, init_beanie = _load_beanie_runtime_dependencies()
     client = client_cls(
-        cfg.MONGODB_URI,
-        appname=cfg.MONGODB_APPNAME,
-        serverSelectionTimeoutMS=cfg.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+        config.uri,
+        appname=config.appname,
+        serverSelectionTimeoutMS=config.server_selection_timeout_ms,
     )
-    database = client.get_database(cfg.MONGODB_DATABASE)
+    database = client.get_database(config.database)
 
     try:
         await database.command('ping')
-        document_models = load_beanie_document_models(cfg.MONGODB_DOCUMENT_MODELS)
         if document_models:
             await init_beanie(
                 database=database,
                 document_models=document_models,
-                allow_index_dropping=cfg.MONGODB_ALLOW_INDEX_DROPPING,
+                allow_index_dropping=config.allow_index_dropping,
             )
     except Exception:
         close_result = client.close()
